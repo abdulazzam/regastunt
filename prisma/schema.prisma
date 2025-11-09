@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model auth {
+  id_auth         String            @id @db.VarChar(32)
+  username        String?           @unique @db.VarChar(64)
+  email           String?           @unique @db.VarChar(64)
+  password        String?           @db.VarChar(128)
+  created_at      DateTime?         @default(now()) @db.DateTime(0)
+  updated_at      DateTime?         @default(now()) @db.DateTime(0)
+  forgot_password forgot_password[]
+  users           users[]
+}
+
+model commentar {
+  id_comment String    @id @db.VarChar(32)
+  id_course  String?   @db.VarChar(32)
+  id_user    String?   @db.VarChar(32)
+  commentar  String?   @db.VarChar(255)
+  created_at DateTime? @default(now()) @db.DateTime(0)
+  courses    courses?  @relation(fields: [id_course], references: [id_course], onDelete: NoAction, onUpdate: NoAction, map: "commentar_ibfk_1")
+  users      users?    @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction, map: "commentar_ibfk_2")
+
+  @@index([id_course], map: "id_course")
+  @@index([id_user], map: "id_user")
+}
+
+model courses {
+  id_course      String          @id @db.VarChar(32)
+  course_title   String?         @db.VarChar(128)
+  course_desc    String?         @db.LongText
+  read_in_minute Int?
+  video          String?         @db.VarChar(128)
+  image          String?         @db.VarChar(128)
+  created_at     DateTime?       @default(now()) @db.DateTime(0)
+  updated_at     DateTime?       @default(now()) @db.DateTime(0)
+  commentar      commentar[]
+  quiz           quiz[]
+  status_course  status_course[]
+}
+
+model feedback {
+  id_feedback String    @id @db.VarChar(32)
+  fullname    String?   @db.VarChar(64)
+  phone       String?   @db.VarChar(16)
+  message     String?   @db.Text
+  created_at  DateTime? @default(now()) @db.DateTime(0)
+}
+
+model quiz {
+  id_quiz          String             @id @db.VarChar(32)
+  id_course        String?            @db.VarChar(32)
+  question         String?            @db.Text
+  created_at       DateTime?          @default(now()) @db.DateTime(0)
+  updated_at       DateTime?          @default(now()) @db.DateTime(0)
+  courses          courses?           @relation(fields: [id_course], references: [id_course], onDelete: NoAction, onUpdate: NoAction, map: "quiz_ibfk_1")
+  quiz_answer      quiz_answer[]
+  user_quiz_answer user_quiz_answer[]
+
+  @@index([id_course], map: "id_course")
+}
+
+model quiz_answer {
+  id_quiz_answer   String              @id @db.VarChar(32)
+  id_quiz          String?             @db.VarChar(32)
+  text_answer      String?             @db.VarChar(128)
+  status           quiz_answer_status?
+  created_at       DateTime?           @default(now()) @db.DateTime(0)
+  updated_at       DateTime?           @default(now()) @db.DateTime(0)
+  quiz             quiz?               @relation(fields: [id_quiz], references: [id_quiz], onDelete: NoAction, onUpdate: NoAction, map: "quiz_answer_ibfk_1")
+  user_quiz_answer user_quiz_answer[]
+
+  @@index([id_quiz], map: "id_quiz")
+}
+
+model status_course {
+  id_status_course String                @id @db.VarChar(32)
+  id_user          String?               @db.VarChar(32)
+  id_course        String?               @db.VarChar(32)
+  status           status_course_status?
+  updated_at       DateTime?             @default(now()) @db.DateTime(0)
+  users            users?                @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction, map: "status_course_ibfk_1")
+  courses          courses?              @relation(fields: [id_course], references: [id_course], onDelete: NoAction, onUpdate: NoAction, map: "status_course_ibfk_2")
+
+  @@index([id_course], map: "id_course")
+  @@index([id_user], map: "id_user")
+}
+
+model user_quiz_answer {
+  id_user_answer String                 @id @db.VarChar(32)
+  id_user        String?                @db.VarChar(32)
+  id_quiz        String?                @db.VarChar(32)
+  id_quiz_answer String?                @db.VarChar(32)
+  type           user_quiz_answer_type?
+  created_at     DateTime?              @default(now()) @db.DateTime(0)
+  updated_at     DateTime?              @default(now()) @db.DateTime(0)
+  users          users?                 @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction, map: "user_quiz_answer_ibfk_1")
+  quiz           quiz?                  @relation(fields: [id_quiz], references: [id_quiz], onDelete: NoAction, onUpdate: NoAction, map: "user_quiz_answer_ibfk_2")
+  quiz_answer    quiz_answer?           @relation(fields: [id_quiz_answer], references: [id_quiz_answer], onDelete: NoAction, onUpdate: NoAction, map: "user_quiz_answer_ibfk_3")
+
+  @@index([id_quiz], map: "id_quiz")
+  @@index([id_quiz_answer], map: "id_quiz_answer")
+  @@index([id_user], map: "id_user")
+}
+
+model users {
+  id_user          String             @id @db.VarChar(32)
+  id_auth          String?            @db.VarChar(32)
+  fullname         String?            @db.VarChar(100)
+  birthdate        String?            @db.VarChar(24)
+  address          String?            @db.VarChar(128)
+  phone            String?            @db.VarChar(16)
+  image            String?            @db.VarChar(128)
+  created_at       DateTime?          @default(now()) @db.DateTime(0)
+  updated_at       DateTime?          @default(now()) @db.DateTime(0)
+  commentar        commentar[]
+  status_course    status_course[]
+  user_quiz_answer user_quiz_answer[]
+  auth             auth?              @relation(fields: [id_auth], references: [id_auth], onDelete: NoAction, onUpdate: NoAction, map: "users_ibfk_1")
+
+  @@index([id_auth], map: "id_auth")
+}
+
+model forgot_password {
+  id_forgot_password String  @id @db.VarChar(32)
+  otp                String? @db.VarChar(6)
+  newPassword        String? @db.VarChar(128)
+  id_auth            String? @db.VarChar(32)
+  auth               auth?   @relation(fields: [id_auth], references: [id_auth], onDelete: NoAction, onUpdate: NoAction, map: "forgot_password_ibfk_1")
+
+  @@index([id_auth], map: "id_auth")
+}
+
+enum quiz_answer_status {
+  Correct
+  Wrong
+}
+
+enum status_course_status {
+  INACTIVE
+  ACTIVE
+  COMPLETED
+}
+
+enum user_quiz_answer_type {
+  POST
+  PRE
+}
